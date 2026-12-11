@@ -22,7 +22,9 @@ Language support for [Burn](https://github.com/burnlang/burn).
   implementation
 - Find all references, highlight references and rename across files
 - Workspace symbols, an outline with struct members, folding, formatting, quick fixes and fix all
-- Run, Run natively and Build links above `fun main`
+- Run, Debug, Run natively and Build links above `fun main`
+- A debugger: breakpoints, stepping, the call stack, variables and hovers, through `burn debug --dap`. Press F5 in
+  a `.bn` file, use **Burn: Debug Current File**, or add a `burn` configuration to `launch.json`
 - **Burn: Reload Project (ash sync)**, like a Gradle sync: installs the packages in `burn.toml`, refreshes the
   package index and reloads the language server. When `burn.toml` changes, the extension offers to reload
   (`burn.reload.onChange`: `ask`, `always` or `never`), and a reload button sits in the title bar of `burn.toml`
@@ -47,7 +49,26 @@ curl -fsSL https://raw.githubusercontent.com/burnlang/burn/master/install.sh | s
 | --- | --- | --- |
 | `burn.path` | `burn` | path to the burn executable |
 | `burn.trace.server` | `off` | trace the communication with the language server |
-| `burn.codeLens.run` | `true` | show Run, Run natively and Build above `fun main()` |
+| `burn.codeLens.run` | `true` | show Run, Debug, Run natively and Build above `fun main()` |
+
+## Debugging
+
+The debugger runs the program on bvm with `burn debug --dap` (Burn with the debugger, from December 2026). Without a
+`launch.json`, F5 debugs the open file. A configuration:
+
+```json
+{
+  "type": "burn",
+  "request": "launch",
+  "name": "Debug app",
+  "program": "${workspaceFolder}/src/main.bn",
+  "args": [],
+  "stopOnEntry": false
+}
+```
+
+The program's output appears in the Debug Console. Variables of the current function are shown as text; the program
+gets an empty standard input.
 
 ## Development
 

@@ -143,6 +143,73 @@ function runInTerminal(args: string[], uri?: vscode.Uri): void {
   });
 }
 
+function debugEnv(): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const [key, value] of Object.entries(serverEnv())) {
+    if (value !== undefined) {
+      env[key] = value;
+    }
+  }
+  return env;
+}
+
+/** Starts `burn debug --dap`, which speaks the Debug Adapter Protocol on stdin and stdout. */
+class BurnDebugAdapterFactory implements vscode.DebugAdapterDescriptorFactory {
+  createDebugAdapterDescriptor(
+    session: vscode.DebugSession
+  ): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
+    const config = session.configuration;
+    const program = typeof config.program === 'string' ? config.program : '';
+    const cwd =
+      typeof config.cwd === 'string' && config.cwd !== ''
+        ? config.cwd
+        : (session.workspaceFolder?.uri.fsPath ?? path.dirname(program));
+    return new vscode.DebugAdapterExecutable(burnPath(), ['debug', '--dap'], {
+      cwd,
+      env: debugEnv(),
+    });
+  }
+}
+
+/** Debugs the open file when there is no launch.json, and checks that a configuration names a program. */
+class BurnDebugConfigurationProvider implements vscode.DebugConfigurationProvider {
+  resolveDebugConfiguration(
+    _folder: vscode.WorkspaceFolder | undefined,
+    config: vscode.DebugConfiguration
+  ): vscode.ProviderResult<vscode.DebugConfiguration> {
+    if (!config.type && !config.request && !config.name) {
+      const doc = vscode.window.activeTextEditor?.document;
+      if (doc?.languageId === 'burn') {
+        config.type = 'burn';
+        config.request = 'launch';
+        config.name = 'Debug current file';
+        config.program = doc.fileName;
+      }
+    }
+    if (!config.program) {
+      void vscode.window.showErrorMessage(
+        'Burn: open a .bn file or set "program" in launch.json to debug.'
+      );
+      return undefined;
+    }
+    return config;
+  }
+}
+
+function debugFile(uri?: vscode.Uri): void {
+  const target = uri ?? vscode.window.activeTextEditor?.document.uri;
+  if (target === undefined) {
+    void vscode.window.showErrorMessage('Burn: open a .bn file to debug.');
+    return;
+  }
+  void vscode.debug.startDebugging(vscode.workspace.getWorkspaceFolder(target), {
+    type: 'burn',
+    request: 'launch',
+    name: `Debug ${path.basename(target.fsPath)}`,
+    program: target.fsPath,
+  });
+}
+
 class MainCodeLens implements vscode.CodeLensProvider {
   provideCodeLenses(doc: vscode.TextDocument): vscode.CodeLens[] {
     if (
@@ -159,6 +226,11 @@ class MainCodeLens implements vscode.CodeLensProvider {
           new vscode.CodeLens(range, {
             title: '$(play) Run',
             command: 'burn.run',
+            arguments: [doc.uri],
+          }),
+          new vscode.CodeLens(range, {
+            title: 'Debug',
+            command: 'burn.debug',
             arguments: [doc.uri],
           }),
           new vscode.CodeLens(range, {
@@ -230,6 +302,11 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('burn.run', (uri?: vscode.Uri) => {
       runInTerminal(['run'], uri);
     }),
+    vscode.commands.registerCommand('burn.debug', (uri?: vscode.Uri) => {
+      debugFile(uri);
+    }),
+    vscode.debug.registerDebugAdapterDescriptorFactory('burn', new BurnDebugAdapterFactory()),
+    vscode.debug.registerDebugConfigurationProvider('burn', new BurnDebugConfigurationProvider()),
     vscode.commands.registerCommand('burn.runNative', (uri?: vscode.Uri) => {
       runInTerminal(['run', '--native'], uri);
     }),
