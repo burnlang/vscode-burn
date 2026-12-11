@@ -1,7 +1,7 @@
 {
   "name": "burn-language-server",
   "displayName": "Burn Language Support",
-  "description": "Burn language support: diagnostics, completion, signature help, inlay type hints, hover, go to definition (also into the standard library and built-ins), find references, rename, formatting and quick fixes",
+  "description": "Burn language support: diagnostics, completion, signature help, inlay type hints, hover, go to definition (also into the standard library and built-ins), find references, rename, formatting, quick fixes and a debugger",
   "version": "26.5.0",
   "publisher": "burn",
   "icon": "images/icon.png",
@@ -20,7 +20,9 @@
   ],
   "activationEvents": [
     "onLanguage:burn",
-    "workspaceContains:**/burn.toml"
+    "workspaceContains:**/burn.toml",
+    "onDebugResolve:burn",
+    "onDebugDynamicConfigurations:burn"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -60,6 +62,11 @@
         "command": "burn.run",
         "title": "Burn: Run Current File",
         "icon": "$(play)"
+      },
+      {
+        "command": "burn.debug",
+        "title": "Burn: Debug Current File",
+        "icon": "$(debug-alt)"
       },
       {
         "command": "burn.runNative",
@@ -142,6 +149,10 @@
           "when": "editorLangId == burn"
         },
         {
+          "command": "burn.debug",
+          "when": "editorLangId == burn"
+        },
+        {
           "command": "burn.runNative",
           "when": "editorLangId == burn"
         },
@@ -164,7 +175,73 @@
           "group": "navigation"
         }
       ]
-    }
+    },
+    "breakpoints": [
+      {
+        "language": "burn"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "burn",
+        "label": "Burn",
+        "languages": [
+          "burn"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The .bn file to debug.",
+                "default": "${file}"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Arguments for the program.",
+                "default": []
+              },
+              "cwd": {
+                "type": "string",
+                "description": "The folder the program runs in (default: the workspace folder).",
+                "default": "${workspaceFolder}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Stop at the first line of the program.",
+                "default": false
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "burn",
+            "request": "launch",
+            "name": "Debug current file",
+            "program": "${file}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Burn: Debug a file",
+            "description": "Debug a Burn program on bvm",
+            "body": {
+              "type": "burn",
+              "request": "launch",
+              "name": "Debug ${1:file}",
+              "program": "^\"\\${file}\""
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
