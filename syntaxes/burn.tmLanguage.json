@@ -38,7 +38,7 @@
     "definitions": {
       "patterns": [
         {
-          "match": "\\b(def)\\s+(?:(abstract|static)\\s+)?(type|struct|record|interface|trait|enum|annotation)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(def)\\s+(?:(abstract|static)\\s+)?(type|value|struct|class|record|interface|trait|enum|annotation)\\s+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": { "name": "keyword.declaration.burn" },
             "2": { "name": "storage.modifier.burn" },
@@ -89,7 +89,7 @@
       "patterns": [
         {
           "name": "keyword.control.burn",
-          "match": "\\b(if|else|while|for|in|match|return|break|continue|await|import)\\b"
+          "match": "\\b(if|else|while|for|in|match|return|break|continue|await|import|throw|try|catch|finally)\\b"
         },
         {
           "name": "keyword.declaration.burn",
