@@ -21,17 +21,35 @@
   },
   "Struct definition": {
     "prefix": "defstruct",
-    "body": ["def struct ${1:Name}(${2:name}: ${3:string}) {", "\tfun ${4:method}(): ${5:string} {", "\t\t$0", "\t}", "}"],
+    "body": [
+      "def struct ${1:Name}(${2:name}: ${3:string}) {",
+      "\tfun ${4:method}(): ${5:string} {",
+      "\t\t$0",
+      "\t}",
+      "}"
+    ],
     "description": "Struct with constructor parameters and methods"
   },
   "Abstract struct definition": {
     "prefix": "defabstract",
-    "body": ["def abstract struct ${1:Name}(${2:name}: ${3:string}) {", "\tabstract fun ${4:method}(): ${5:string}", "}"],
+    "body": [
+      "def abstract struct ${1:Name}(${2:name}: ${3:string}) {",
+      "\tabstract fun ${4:method}(): ${5:string}",
+      "}"
+    ],
     "description": "Abstract struct that other structs extend"
   },
   "Static struct definition": {
     "prefix": "defstatic",
-    "body": ["def static struct ${1:Name} {", "\tconst ${2:value} = ${3:0}", "", "\tfun ${4:helper}(): ${5:int} {", "\t\t$0", "\t}", "}"],
+    "body": [
+      "def static struct ${1:Name} {",
+      "\tconst ${2:value} = ${3:0}",
+      "",
+      "\tfun ${4:helper}(): ${5:int} {",
+      "\t\t$0",
+      "\t}",
+      "}"
+    ],
     "description": "Static struct with values and functions, no objects"
   },
   "New object": {
@@ -104,7 +122,19 @@
   },
   "Inline assembly": {
     "prefix": "asm",
-    "body": ["asm {", "\tx86_64 {", "\t\t$1", "\t}", "\tarm64 {", "\t\t$2", "\t}", "\telse {", "\t\t$0", "\t}", "}"],
+    "body": [
+      "asm {",
+      "\tx86_64 {",
+      "\t\t$1",
+      "\t}",
+      "\tarm64 {",
+      "\t\t$2",
+      "\t}",
+      "\telse {",
+      "\t\t$0",
+      "\t}",
+      "}"
+    ],
     "description": "Inline assembly for each target, with Burn code for the others"
   }
 }
