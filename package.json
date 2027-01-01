@@ -3,7 +3,7 @@
   "displayName": "Burn Language Support",
   "description": "Burn language support: diagnostics, completion, signature help, inlay type hints, hover, go to definition (also into the standard library and built-ins), find references, rename, formatting, quick fixes and a debugger",
   "version": "26.5.0",
-  "publisher": "burn",
+  "publisher": "burnlang",
   "icon": "images/icon.png",
   "license": "GPL-3.0-only",
   "repository": {
