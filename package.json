@@ -266,7 +266,7 @@
   },
   "overrides": {
     "@vscode/vsce": {
-      "minimatch": "^11.0.13"
+      "minimatch": "^11.0.33"
     }
   }
 }

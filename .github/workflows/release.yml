@@ -1,21 +1,23 @@
 name: Release
 
-# Run it from the Actions tab. It publishes the version in package.json to the VS Code Marketplace (when the
-# VSCE_PAT secret is set) and to Open VSX (when OVSX_PAT is set), then creates the tag and a GitHub release with
-# the .vsix file. Bump "version" in package.json first; a version that already has a tag is refused.
+# Run it from the Actions tab. It publishes the version in package.json to the VS Code Marketplace and to Open VSX
+# (when the OVSX_PAT secret is set), then creates the tag and a GitHub release with the .vsix file. The Marketplace
+# needs no token: the publisher has a trusted publishing policy for this repository and this file's name, release.yml.
+# A run that failed halfway can be started again. Bump "version" in package.json first; a version that already has a
+# tag is refused.
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
       OVSX_PAT: ${{ secrets.OVSX_PAT }}
     steps:
       - uses: actions/checkout@v4
@@ -38,11 +40,10 @@ jobs:
       - run: npm run lint
       - run: npx vsce package -o "burn-${{ steps.version.outputs.version }}.vsix"
       - name: VS Code Marketplace
-        if: env.VSCE_PAT != ''
-        run: npx vsce publish --packagePath "burn-${{ steps.version.outputs.version }}.vsix" -p "$VSCE_PAT"
+        run: npx vsce publish --oidc --skip-duplicate --packagePath "burn-${{ steps.version.outputs.version }}.vsix"
       - name: Open VSX
         if: env.OVSX_PAT != ''
-        run: npx --yes ovsx@1.4.0 publish "burn-${{ steps.version.outputs.version }}.vsix" -p "$OVSX_PAT"
+        run: npx --yes ovsx@1.4.0 publish "burn-${{ steps.version.outputs.version }}.vsix" --skip-duplicate -p "$OVSX_PAT"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
