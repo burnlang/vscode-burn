@@ -4,7 +4,12 @@
 
 # Burn Language Support for VS Code
 
-Language support for [Burn](https://github.com/burnlang/burn).
+Language support for [Burn](https://github.com/burnlang/burn). Install it from the
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=burnlang.burn-language-server), or with:
+
+```sh
+code --install-extension burnlang.burn-language-server
+```
 
 ## Features
 
@@ -37,7 +42,13 @@ diagnostics always match the compiler. Install the Burn toolchain and make sure 
 `burn.path` in the settings:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/burnlang/burn/master/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/burnlang/burnup/master/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/burnlang/burnup/master/install.ps1 | iex
 ```
 
 - Visual Studio Code 1.82.0 or newer
@@ -76,7 +87,7 @@ gets an empty standard input.
 npm install
 npm run compile
 npx vsce package
-code --install-extension burn-language-server-26.2.0.vsix
+code --install-extension burn-language-server-*.vsix
 ```
 
 Press `F5` in VS Code to start an Extension Development Host.
